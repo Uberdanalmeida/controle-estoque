@@ -39,20 +39,20 @@ export default function App() {
   }
 
   // 4. ADICIONAR PRODUTO (INSERT)
-  async function MostrarCadastro(novoProduto) {
+  async function adicionarProduto(novoProduto) {
     const { data, error } = await supabase
       .from("produtos")
       .insert([novoProduto])
       .select();
 
-    if (!error) {
-      setCadastroUsuario([...cadastroUsuario, data[0]]);
-      setToast("Produto adicionado com sucesso!");
-      setExibirModal(false);
-      setTimeout(() => setToast(""), 3000);
-    } else {
-      console.error("Erro ao inserir:", error.message);
-    }
+    if (error) return error.message;
+    if (!data?.[0]) return "O banco de dados não retornou o produto salvo.";
+
+    setCadastroUsuario((produtos) => [...produtos, data[0]]);
+    setToast("Produto adicionado com sucesso!");
+    setExibirModal(false);
+    setTimeout(() => setToast(""), 3000);
+    return null;
   }
 
   // 5. REMOVER PRODUTO (DELETE)
@@ -113,7 +113,7 @@ export default function App() {
       </div>
 
       {exibirModal && (
-        <Modal fecharModal={fecharModal} MostrarCadastro={MostrarCadastro} />
+        <Modal fecharModal={fecharModal} onCadastrar={adicionarProduto} />
       )}
 
       {toast && <div className="toast">{toast}</div>}
