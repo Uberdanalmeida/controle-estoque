@@ -1,11 +1,13 @@
 import { useState } from "react";
 
-export default function Modal({ fecharModal, MostrarCadastro }) {
+export default function Modal({ fecharModal, onCadastrar }) {
   const [nome, setNome] = useState("");
   const [desc, setDesc] = useState("");
   const [qtd, setQtd] = useState("");
   const [preco, setPreco] = useState("");
   const [cat, setCat] = useState("");
+  const [erro, setErro] = useState("");
+  const [salvando, setSalvando] = useState(false);
 
   function formatarMoeda(valor) {
     valor = valor.replace(/\D/g, ""); // remove tudo que não é número
@@ -20,20 +22,51 @@ export default function Modal({ fecharModal, MostrarCadastro }) {
     setPreco(valorFormatado);
   }
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!nome || !qtd || !preco)
-      return alert("Preencha os campos obrigatórios!");
+    setErro("");
+
+    const quantidade = Number(qtd);
+    const precoNumerico = Number(preco.replace(/\./g, "").replace(",", "."));
+    if (
+      !nome.trim() ||
+      !qtd.trim() ||
+      !Number.isInteger(quantidade) ||
+      quantidade < 0 ||
+      !preco.trim() ||
+      !Number.isFinite(precoNumerico) ||
+      precoNumerico < 0
+    ) {
+      setErro("Informe nome, quantidade inteira e preço válido.");
+      return;
+    }
+
+    if (typeof onCadastrar !== "function") {
+      setErro("Não foi possível iniciar o cadastro. Recarregue a página.");
+      return;
+    }
 
     const novoProduto = {
-      produto: nome,
+      produto: nome.trim(),
       descricao: desc,
-      quantidade: qtd,
-      preco: Number(preco.replace(".", "").replace(",", ".")),
+      quantidade,
+      preco: precoNumerico,
       categoria: cat,
     };
 
-    MostrarCadastro(novoProduto);
+    setSalvando(true);
+    try {
+      const mensagemErro = await onCadastrar(novoProduto);
+      if (mensagemErro) setErro(`Não foi possível adicionar: ${mensagemErro}`);
+    } catch (error) {
+      setErro(
+        `Não foi possível adicionar: ${
+          error instanceof Error ? error.message : "erro inesperado."
+        }`,
+      );
+    } finally {
+      setSalvando(false);
+    }
   };
 
   return (
@@ -42,7 +75,12 @@ export default function Modal({ fecharModal, MostrarCadastro }) {
         <form onSubmit={handleSubmit}>
           <div className="modal-header">
             <h2>Novo Produto</h2>
-            <button className="fechar" type="button" onClick={fecharModal}>
+            <button
+              className="fechar"
+              type="button"
+              onClick={fecharModal}
+              disabled={salvando}
+            >
               ×
             </button>
           </div>
@@ -55,6 +93,7 @@ export default function Modal({ fecharModal, MostrarCadastro }) {
                 name=""
                 value={nome}
                 onChange={(e) => setNome(e.target.value)}
+                required
                 id="ExInput"
                 placeholder="Ex: Notebook Dell"
               />
@@ -84,6 +123,9 @@ export default function Modal({ fecharModal, MostrarCadastro }) {
                   name=""
                   value={qtd}
                   onChange={(e) => setQtd(e.target.value)}
+                  min="0"
+                  step="1"
+                  required
                   id="ExInput"
                   placeholder="0"
                 />
@@ -99,6 +141,7 @@ export default function Modal({ fecharModal, MostrarCadastro }) {
                   name=""
                   value={preco}
                   onChange={handlePreco}
+                  required
                   id="ExInput"
                   placeholder="0,00"
                 />
@@ -121,18 +164,25 @@ export default function Modal({ fecharModal, MostrarCadastro }) {
           </span>
 
           <div className="CancelaAdicionar">
+            {erro && (
+              <p className="erro-formulario" role="alert">
+                {erro}
+              </p>
+            )}
             <input
               className="AdiCancel"
               type="button"
               value="Cancelar"
               onClick={fecharModal}
+              disabled={salvando}
             />
 
             <input
               className="AdiCancel"
               id="botao-azul"
               type="submit"
-              value="Adicionar"
+              value={salvando ? "Salvando..." : "Adicionar"}
+              disabled={salvando}
             />
           </div>
         </form>
