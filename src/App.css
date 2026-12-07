@@ -81,6 +81,11 @@ input {
   border-bottom: 1px solid #eee;
 }
 
+.sem-resultados {
+  color: #667085;
+  text-align: center;
+}
+
 .tabela-produtos tr:hover {
   background: #fafafa;
 }
@@ -250,12 +255,32 @@ input {
 
 .busca-admin {
   width: 100%;
-  padding: 12px 40px 12px 14px;
+  padding: 12px 44px 12px 14px;
   border-radius: 8px;
   border: 1px solid #d0d5dd;
   outline: none;
   transition: all 0.2s ease;
   background: #fff;
+}
+
+.botao-busca {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: grid;
+  width: 42px;
+  height: 100%;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 0 8px 8px 0;
+  background: transparent;
+  color: #667085;
+  cursor: pointer;
+}
+
+.botao-busca:hover {
+  color: #2563eb;
 }
 
 .busca-admin:focus {
@@ -264,13 +289,7 @@ input {
 }
 
 .icone-busca {
-  position: absolute;
-  right: 12px;
-  top: 50%;
-  transform: translateY(-50%);
   font-size: 18px;
-  color: #98a2b3;
-  pointer-events: none;
 }
 
 /* TABELA */
@@ -320,10 +339,6 @@ input {
 
 .alerta {
   color: #dc2626;
-}
-
-.icone-busca {
-  pointer-events: none;
 }
 
 /* Media Queries for Responsiveness */
@@ -415,11 +430,10 @@ input {
   }
 
   .busca-admin {
-    padding: 10px 35px 10px 12px;
+    padding: 10px 40px 10px 12px;
   }
 
   .icone-busca {
-    right: 10px;
     font-size: 16px;
   }
 
@@ -490,7 +504,7 @@ input {
   }
 
   .busca-admin {
-    padding: 8px 30px 8px 10px;
+    padding: 8px 36px 8px 10px;
   }
 
   .icone-busca {
