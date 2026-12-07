@@ -1,15 +1,28 @@
+import { useState } from "react";
 import { CiSearch } from "react-icons/ci";
 
-export default function Aside({ busca, setBusca }) {
+export default function Aside({ setBusca }) {
+  const [termoBusca, setTermoBusca] = useState("");
+
   return (
-    <div className="input-busca">
+    <form
+      className="input-busca"
+      onSubmit={(e) => {
+        e.preventDefault();
+        setBusca(termoBusca.trim());
+      }}
+    >
       <input
         className="busca-admin"
+        type="search"
+        aria-label="Buscar produtos"
         placeholder="Buscar produtos..."
-        value={busca}
-        onChange={(e) => setBusca(e.target.value)}
+        value={termoBusca}
+        onChange={(e) => setTermoBusca(e.target.value)}
       />
-      <CiSearch className="icone-busca" />
-    </div>
+      <button className="botao-busca" type="submit" aria-label="Buscar">
+        <CiSearch className="icone-busca" />
+      </button>
+    </form>
   );
 }
