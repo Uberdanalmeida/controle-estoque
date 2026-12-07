@@ -94,7 +94,7 @@ export default function App() {
         <Grafico listaProdutos={cadastroUsuario} />
 
         <div className="busca">
-          <Aside busca={busca} setBusca={setBusca} />
+          <Aside setBusca={setBusca} />
         </div>
 
         {/* Se a lista for maior que zero, mostra o componente. Se não, mostra a mensagem */}
